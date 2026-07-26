@@ -42,6 +42,7 @@ export default function GalleryManager() {
     const fileInput = form.elements.namedItem('fileInput') as HTMLInputElement;
     const file = fileInput.files?.[0];
     if (!file) return showStatus('Selecione um arquivo antes de enviar.', true);
+    if (file.size > 2 * 1024 * 1024) return showStatus('A imagem não pode ultrapassar 2 MB.', true);
 
     const formData = new FormData();
     formData.append('file', file);

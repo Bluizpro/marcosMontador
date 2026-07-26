@@ -6,13 +6,13 @@ export default function Hero() {
     <section id="home" className="relative h-screen flex items-center overflow-hidden">
       {/* Optimized Background Image */}
       <Image
-        src="/marcosmontador.jpg"
+        src="/marcosmontador.webp"
         alt="Marcos Montador Background"
         fill
         priority
+        unoptimized
         className="object-cover"
         sizes="100vw"
-        quality={85}
       />
       {/* Dark Overlay for Readability */}
       <div className="absolute inset-0 bg-[var(--primary)] opacity-80 z-0" />

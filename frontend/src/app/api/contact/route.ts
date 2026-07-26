@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const WEBHOOK_URL = 'https://bbgempreemdimentos.online/webhook/receber-mensagem';
+const WEBHOOK_URL = process.env.WEBHOOK_URL;
 const MAX_BODY_SIZE = 5_000; // 5KB limit
 
 // Simple in-memory rate limiter (resets on cold start)
@@ -81,6 +81,11 @@ export async function POST(req: NextRequest) {
     mensagem,
     origem: 'Formulário de Orçamento - Marcos Montador',
   };
+
+  if (!WEBHOOK_URL) {
+    console.error('WEBHOOK_URL não configurada no ambiente.');
+    return NextResponse.json({ error: 'Serviço indisponível.' }, { status: 503 });
+  }
 
   try {
     const response = await fetch(WEBHOOK_URL, {
