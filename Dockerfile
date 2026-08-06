@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1-labs
+# syntax=docker/dockerfile:1
 # Stage 1: Build
 FROM node:20-alpine AS builder
 
@@ -6,13 +6,21 @@ WORKDIR /app
 
 # Copy package files first for better caching
 COPY frontend/package*.json ./
-RUN --security=insecure npm install
+RUN npm ci
 
 # Copy the rest of the application
 COPY frontend/ .
 
+# NEXT_PUBLIC_* vars are inlined at build time, so they must be build args
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ENV NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+ENV NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
 # Build the application
-RUN --security=insecure npm run build
+RUN npm run build
 
 # Stage 2: Production
 FROM node:20-alpine AS runner
@@ -20,14 +28,19 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
-# Copy necessary files from builder
-COPY --from=builder /app/next.config.mjs ./
+RUN addgroup -g 1001 -S nodejs && adduser -S nextjs -u 1001
+
+# output: 'standalone' produces a self-contained server bundle
 COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+node_modules
+frontend/node_modules
+frontend/.next
+n8n
+*.md
+*.MD
+*.png
+netlify.toml
+nginx.conf
+docker-compose.yml
+comandos-deploy.sh
+start.sh
