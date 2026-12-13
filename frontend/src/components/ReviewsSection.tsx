@@ -21,14 +21,14 @@ export default function ReviewsSection({ initialReviews }: ReviewsSectionProps) 
   };
 
   return (
-    <section id="depoimentos" className="py-24 bg-white relative overflow-hidden">
+    <section id="depoimentos" className="scroll-mt-20 py-16 md:py-24 bg-white relative overflow-hidden">
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl" />
 
       <div className="container mx-auto px-6 relative z-10">
-        <div className="text-center mb-16 space-y-4">
-          <h2 className="text-4xl md:text-5xl font-black font-heading text-primary uppercase tracking-tighter">
+        <div className="text-center mb-12 md:mb-16 space-y-4">
+          <h2 className="text-3xl md:text-5xl font-black font-heading text-primary uppercase tracking-tighter">
             O que dizem <span className="text-accent">nossos clientes.</span>
           </h2>
           <p className="text-gray-500 font-body text-lg max-w-2xl mx-auto">

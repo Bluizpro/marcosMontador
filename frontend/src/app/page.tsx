@@ -4,7 +4,9 @@ import ReviewsSection from '@/components/ReviewsSection';
 import { getReviews } from '@/services/reviews';
 import ContactForm from '@/components/ContactForm';
 import CategoryGallery from '@/components/CategoryGallery';
-import { Instagram, Facebook } from 'lucide-react';
+import VideosSection from '@/components/VideosSection';
+import { getGalleryVideos } from '@/app/actions';
+import { Instagram, Facebook, ShieldCheck, Award } from 'lucide-react';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import Image from 'next/image';
 
@@ -15,7 +17,7 @@ const localBusinessSchema = {
   '@type': 'LocalBusiness',
   name: 'Marcos Montador',
   description: 'Montagem profissional de móveis com mais de 20 anos de experiência no Rio de Janeiro.',
-  url: 'https://marcosmontador.com.br',
+  url: 'https://marcosmontador.online',
   telephone: '+55-21-97928-8721',
   email: 'marcosadriano0102@gmail.com',
   address: {
@@ -40,7 +42,7 @@ const localBusinessSchema = {
     closes: '18:00',
   },
   priceRange: '$$',
-  image: 'https://marcosmontador.com.br/marcosmontador.jpg',
+  image: 'https://marcosmontador.online/marcosmontador.jpg',
   serviceArea: {
     '@type': 'GeoCircle',
     geoMidpoint: {
@@ -53,7 +55,7 @@ const localBusinessSchema = {
 };
 
 export default async function Home() {
-  const reviews = await getReviews();
+  const [reviews, videos] = await Promise.all([getReviews(), getGalleryVideos()]);
 
   return (
     <main className="min-h-screen bg-white">
@@ -65,7 +67,7 @@ export default async function Home() {
       <Hero />
 
       {/* Gallery Section */}
-      <section id="galeria" className="py-16 md:py-24 bg-gray-50">
+      <section id="galeria" className="scroll-mt-20 py-16 md:py-24 bg-gray-50">
         <div className="container mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12 md:mb-16">
             <div className="max-w-2xl space-y-4">
@@ -82,6 +84,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <VideosSection videos={videos} />
+
       {/* About Section */}
       <section id="sobre" className="py-16 md:py-24 bg-white border-b border-gray-100 font-body">
         <div className="container mx-auto px-6 grid md:grid-cols-2 gap-12 md:gap-16 items-center">
@@ -90,9 +94,10 @@ export default async function Home() {
               src="/mesa2.jpeg"
               alt="Equipe Marcos Montador"
               fill
+              sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover rounded-2xl shadow-xl hover:scale-[1.01] transition-transform duration-500"
             />
-            <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 bg-accent p-6 md:p-8 text-primary font-black text-xl md:text-3xl shadow-lg">
+            <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 bg-accent rounded-2xl p-6 md:p-8 text-primary font-black text-xl md:text-3xl shadow-xl">
               20+ ANOS <br className="hidden md:block" /> DE EXPERIÊNCIA
             </div>
           </div>
@@ -113,11 +118,11 @@ export default async function Home() {
       <ReviewsSection initialReviews={reviews} />
 
       {/* Footer / Contact Preview */}
-      <footer id="contato" style={{ backgroundColor: 'var(--primary)' }} className="pt-24 pb-12 text-white">
+      <footer id="contato" style={{ backgroundColor: 'var(--primary)' }} className="scroll-mt-20 pt-24 pb-12 text-white">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-24 mb-24">
             <div className="space-y-8">
-              <h2 className="text-6xl font-black font-heading tracking-tighter decoration-accent decoration-8">PRONTO PARA <br /> MONTAR?</h2>
+              <h2 className="text-5xl md:text-6xl font-black font-heading tracking-tighter decoration-accent decoration-8">PRONTO PARA <br /> MONTAR?</h2>
               <p className="text-xl text-white/60 font-body leading-relaxed max-w-md">
                 Entre em contato agora mesmo e garanta a melhor montagem para seus móveis com um profissional de confiança.
               </p>
@@ -136,7 +141,7 @@ export default async function Home() {
 
 
                 <div className="space-y-3">
-                  <p className="text-[10px] font-black tracking-widest uppercase text-white/40">Siga-nos</p>
+                  <p className="text-[10px] font-black tracking-widest uppercase text-white/60">Siga-nos</p>
                   <div className="flex gap-4">
                     <a href="https://www.instagram.com/marcos_montador_rj/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white/5 flex items-center justify-center rounded-full hover:bg-accent hover:text-primary transition-all duration-300">
                       <Instagram size={20} />
@@ -147,14 +152,14 @@ export default async function Home() {
                   </div>
                 </div>
               </div>
-              <div className="flex gap-6 items-center pt-12 opacity-50 grayscale hover:grayscale-0 transition-all duration-500">
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl">🛡️</span>
-                  <span className="text-[10px] tracking-tighter">MONTAGEM SEGURA</span>
+              <div className="flex gap-4 items-center pt-12">
+                <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl text-white/50 hover:text-white/80 transition-colors duration-300">
+                  <ShieldCheck size={20} className="shrink-0 text-accent/70" />
+                  <span className="text-[10px] font-bold tracking-wider uppercase">Montagem Segura</span>
                 </div>
-                <div className="flex flex-col items-center">
-                  <span className="text-3xl">🏆</span>
-                  <span className="text-[10px] tracking-tighter">PRÊMIO QUALIDADE 2024</span>
+                <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl text-white/50 hover:text-white/80 transition-colors duration-300">
+                  <Award size={20} className="shrink-0 text-accent/70" />
+                  <span className="text-[10px] font-bold tracking-wider uppercase">Prêmio Qualidade 2024</span>
                 </div>
               </div>
             </div>
@@ -163,7 +168,7 @@ export default async function Home() {
             <ContactForm />
           </div>
 
-          <div className="border-t border-white/10 pt-12 flex flex-col md:flex-row justify-between items-center gap-6 text-white/40 text-[10px] md:text-sm tracking-widest uppercase text-center md:text-left">
+          <div className="border-t border-white/10 pt-12 flex flex-col md:flex-row justify-between items-center gap-6 text-white/55 text-[10px] md:text-sm tracking-widest uppercase text-center md:text-left">
             <div className="space-y-2">
               <p>© 2026 MARCOS MONTADOR. TODOS OS DIREITOS RESERVADOS.</p>
               <p>MARCOS MONTADOR | CNPJ: 66.369.967/0001-53</p>

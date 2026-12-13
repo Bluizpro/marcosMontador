@@ -6,6 +6,7 @@
 import { revalidatePath } from 'next/cache';
 import { supabase } from '@/services/supabase';
 import { Review } from '@/services/reviews';
+import type { GalleryVideo } from '@/lib/youtube';
 
 export async function submitReviewAction(review: Omit<Review, 'id' | 'created_at' | 'source'>) {
   try {
@@ -41,5 +42,20 @@ export async function getGalleryImages() {
   } catch (err) {
     console.error('Error fetching gallery images:', err);
     return { success: false, data: [] };
+  }
+}
+
+export async function getGalleryVideos(): Promise<GalleryVideo[]> {
+  try {
+    const { data, error } = await supabase
+      .from('gallery_videos')
+      .select('id, youtube_id, title')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    return (data || []) as GalleryVideo[];
+  } catch (err) {
+    console.error('Error fetching gallery videos:', err);
+    return [];
   }
 }

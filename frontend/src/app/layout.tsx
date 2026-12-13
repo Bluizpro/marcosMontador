@@ -1,6 +1,7 @@
 import { GoogleAnalytics } from '@next/third-parties/google';
 import type { Metadata } from "next";
 import { Lexend, Source_Sans_3 } from "next/font/google";
+import UtmTracker from "@/components/UtmTracker";
 import "./globals.css";
 
 const lexend = Lexend({
@@ -89,6 +90,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={`scroll-smooth ${lexend.variable} ${sourceSans.variable}`}>
       <body className="antialiased font-body">
+        <UtmTracker />
         {children}
       </body>
       <GoogleAnalytics gaId="G-QTHB7WL2RD" />

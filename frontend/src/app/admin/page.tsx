@@ -31,5 +31,5 @@ export default function AdminPage() {
     );
   }
 
-  return session ? <GalleryManager /> : <AdminLogin />;
+  return session ? <GalleryManager userEmail={session.user.email} /> : <AdminLogin />;
 }

@@ -35,3 +35,5 @@ comandos-deploy.sh
 .DS_Store
 Thumbs.db
 .agent
+# Screenshots de automação de browser
+.playwright-mcp/

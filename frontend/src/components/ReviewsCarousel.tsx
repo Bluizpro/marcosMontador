@@ -43,8 +43,8 @@ export default function ReviewsCarousel({ reviews, onAddReview }: ReviewsCarouse
   return (
     <div className="relative group">
       <div className="overflow-hidden px-4 -mx-4">
-        <div 
-          className="flex transition-transform duration-500 ease-out"
+        <div
+          className="flex items-stretch transition-transform duration-500 ease-out"
           style={{ transform: `translateX(-${currentIndex * (100 / itemsToDisplay)}%)` }}
         >
           {reviews.map((review) => (

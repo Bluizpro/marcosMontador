@@ -3,14 +3,13 @@ import Image from 'next/image';
 
 export default function Hero() {
   return (
-    <section id="home" className="relative h-screen flex items-center overflow-hidden">
+    <section id="home" className="scroll-mt-20 relative h-screen flex items-center overflow-hidden">
       {/* Optimized Background Image */}
       <Image
         src="/marcosmontador.webp"
         alt="Marcos Montador Background"
         fill
         priority
-        unoptimized
         className="object-cover"
         sizes="100vw"
       />

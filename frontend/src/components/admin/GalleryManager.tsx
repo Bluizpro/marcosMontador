@@ -2,15 +2,28 @@
 
 import { useState, useEffect, useTransition } from 'react';
 import { supabase } from '@/services/supabase';
-import { LogOut, Trash2, Upload, CheckCircle2, AlertCircle, ImageIcon } from 'lucide-react';
+import { LogOut, Trash2, Upload, CheckCircle2, AlertCircle, ImageIcon, Video, Menu, X, BarChart3, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import ConfirmModal from './ConfirmModal';
+import VideoManager from './VideoManager';
+import UtmDashboard from './UtmDashboard';
 import { fetchAllImagesAction, uploadImageAction, deleteImageAction } from '@/app/admin/actions';
+
+type AdminTab = 'fotos' | 'videos' | 'utm';
+
+const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof ImageIcon }[] = [
+  { id: 'fotos', label: 'Fotos', icon: ImageIcon },
+  { id: 'videos', label: 'Vídeos (YouTube)', icon: Video },
+  { id: 'utm', label: 'Tráfego / UTM', icon: BarChart3 },
+];
 
 type GalleryImage = { id: number; category: string; url: string };
 
 const CATEGORIES = ['salas', 'cozinhas', 'quartos', 'lazer', 'escritórios'];
 
-export default function GalleryManager() {
+export default function GalleryManager({ userEmail }: { userEmail?: string }) {
+  const [activeTab, setActiveTab] = useState<AdminTab>('fotos');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [category, setCategory] = useState('salas');
   const [activeFilter, setActiveFilter] = useState('todas');
@@ -87,32 +100,142 @@ export default function GalleryManager() {
 
   const countByCategory = (cat: string) => images.filter((img) => img.category === cat).length;
 
-  return (
-    <div className="min-h-screen bg-gray-100">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex justify-between items-center mb-12">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Gestor de Galeria</h1>
-            <p className="text-slate-500 mt-1">
-              Administre as fotos do portfólio de Marcos Montador
-              {images.length > 0 && (
-                <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
-                  <ImageIcon size={11} />
-                  {images.length} foto{images.length !== 1 ? 's' : ''}
-                </span>
-              )}
-            </p>
+  const activeLabel = NAV_ITEMS.find((item) => item.id === activeTab)?.label || 'Painel';
+
+  const sidebarContent = (isMobile: boolean) => (
+    <div className="w-64 h-full flex flex-col justify-between bg-[#14171c] text-slate-200 border-r border-white/10">
+      <div>
+        <div className="px-5 py-5 flex items-center justify-between border-b border-white/10">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/marcos_montador.png"
+              alt="Marcos Montador"
+              className="w-9 h-9 rounded-full object-contain bg-white/10 p-0.5 shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="font-bold text-sm text-white truncate">Marcos Montador</p>
+              <p className="text-[11px] text-slate-400">Painel admin</p>
+            </div>
           </div>
           <button
-            onClick={() => supabase.auth.signOut()}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
+            onClick={() => (isMobile ? setMobileMenuOpen(false) : setSidebarOpen(false))}
+            aria-label="Recolher menu"
+            title="Recolher menu"
+            className="p-1.5 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
           >
-            <LogOut size={18} />
-            Sair do Painel
+            {isMobile ? <X size={18} /> : <PanelLeftClose size={18} />}
           </button>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8 mb-12">
+        <nav className="p-3 space-y-1">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => {
+                setActiveTab(id);
+                if (isMobile) setMobileMenuOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                activeTab === id
+                  ? 'bg-white/10 text-white font-semibold'
+                  : 'text-slate-400 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <Icon size={17} />
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <div className="p-4 border-t border-white/10 space-y-2">
+        {userEmail && (
+          <p className="text-xs text-slate-400 truncate px-2" title={userEmail}>
+            {userEmail}
+          </p>
+        )}
+        <button
+          onClick={() => supabase.auth.signOut()}
+          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-xl transition-all"
+        >
+          <LogOut size={16} />
+          Sair
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-100 flex">
+      {/* Sidebar Desktop (aberta e recolhível, empurra o conteúdo) */}
+      <aside
+        className={`hidden md:block shrink-0 sticky top-0 h-screen overflow-hidden transition-all duration-300 ${
+          sidebarOpen ? 'w-64' : 'w-0'
+        }`}
+      >
+        {sidebarContent(false)}
+      </aside>
+
+      {/* Sidebar Mobile (drawer) */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 md:hidden transform transition-transform duration-200 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {sidebarContent(true)}
+      </aside>
+
+      {/* Conteúdo Principal */}
+      <main className="flex-1 min-w-0">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-8">
+          <div className="flex justify-between items-center mb-8">
+            <div className="flex items-center gap-3">
+              {/* Botão mobile */}
+              <button
+                onClick={() => setMobileMenuOpen(true)}
+                aria-label="Abrir menu"
+                className="md:hidden p-2.5 bg-white text-slate-800 rounded-xl shadow-sm border border-slate-200 hover:bg-slate-50"
+              >
+                <Menu size={20} />
+              </button>
+              {/* Botão desktop quando sidebar está recolhida */}
+              {!sidebarOpen && (
+                <button
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Expandir menu"
+                  title="Expandir menu"
+                  className="hidden md:inline-flex p-2.5 bg-white text-slate-800 rounded-xl shadow-sm border border-slate-200 hover:bg-slate-50 transition-all"
+                >
+                  <PanelLeftOpen size={20} />
+                </button>
+              )}
+              <div>
+                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">{activeLabel}</h1>
+                <p className="text-slate-500 text-sm mt-0.5">
+                  Administre fotos, vídeos e tráfego de Marcos Montador
+                  {activeTab === 'fotos' && images.length > 0 && (
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">
+                      <ImageIcon size={11} />
+                      {images.length} foto{images.length !== 1 ? 's' : ''}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {activeTab === 'utm' ? (
+            <UtmDashboard />
+          ) : activeTab === 'videos' ? (
+            <VideoManager onStatus={showStatus} />
+          ) : (
+          <div className="grid lg:grid-cols-3 gap-8 mb-12">
           {/* Upload Form */}
           <div className="lg:col-span-1">
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 sticky top-8">
@@ -239,6 +362,7 @@ export default function GalleryManager() {
             )}
           </div>
         </div>
+        )}
 
         <ConfirmModal
           isOpen={modalOpen}
@@ -261,7 +385,8 @@ export default function GalleryManager() {
             {status.msg}
           </div>
         )}
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -58,35 +58,47 @@ export default function ContactForm() {
       <h3 className="text-2xl font-black font-heading mb-2">Solicitar Orçamento</h3>
       <p className="text-gray-500 mb-8 text-sm">Em breve entraremos em contato com você.</p>
       <form onSubmit={handleSubmit} className="space-y-6">
-        <input 
-          type="text" 
-          name="nome"
-          value={formData.nome}
-          onChange={handleChange}
-          placeholder="Seu Nome" 
-          required
-          disabled={status === 'loading'}
-          className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl" 
-        />
-        <input 
-          type="tel" 
-          name="telefone"
-          value={formData.telefone}
-          onChange={handleChange}
-          placeholder="Seu Telefone" 
-          required
-          disabled={status === 'loading'}
-          className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl" 
-        />
-        <textarea 
-          name="mensagem"
-          value={formData.mensagem}
-          onChange={handleChange}
-          placeholder="Diga mais sobre o orçamento que deseja" 
-          rows={4} 
-          disabled={status === 'loading'}
-          className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl" 
-        />
+        <div>
+          <label htmlFor="contact-nome" className="sr-only">Seu Nome</label>
+          <input
+            id="contact-nome"
+            type="text"
+            name="nome"
+            value={formData.nome}
+            onChange={handleChange}
+            placeholder="Seu Nome"
+            required
+            disabled={status === 'loading'}
+            className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl"
+          />
+        </div>
+        <div>
+          <label htmlFor="contact-telefone" className="sr-only">Seu Telefone</label>
+          <input
+            id="contact-telefone"
+            type="tel"
+            name="telefone"
+            value={formData.telefone}
+            onChange={handleChange}
+            placeholder="Seu Telefone"
+            required
+            disabled={status === 'loading'}
+            className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl"
+          />
+        </div>
+        <div>
+          <label htmlFor="contact-mensagem" className="sr-only">Diga mais sobre o orçamento que deseja</label>
+          <textarea
+            id="contact-mensagem"
+            name="mensagem"
+            value={formData.mensagem}
+            onChange={handleChange}
+            placeholder="Diga mais sobre o orçamento que deseja"
+            rows={4}
+            disabled={status === 'loading'}
+            className="w-full p-4 bg-gray-50 border-2 border-gray-100 focus:border-accent outline-none transition-colors rounded-xl"
+          />
+        </div>
         <button 
           type="submit"
           disabled={status === 'loading'}
